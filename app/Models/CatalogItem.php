@@ -30,7 +30,24 @@ class CatalogItem extends Model
 
     public function image(): string
     {
-        return $this->image_path ?: match ($this->platformKey()) {
+        if ($this->image_path) {
+            return $this->image_path;
+        }
+
+        $menuPhoto = match (mb_strtolower(trim($this->name))) {
+            'mie goreng', 'mi goreng' => 'images/menu-mie-goreng.jpg',
+            'nasi goreng' => 'images/fnb-nasgor.jpg',
+            'es teh' => 'images/menu-es-teh.jpg',
+            'air mineral' => 'images/menu-air-mineral.jpg',
+            'kentang goreng' => 'images/menu-kentang-goreng.jpg',
+            'keripik' => 'images/menu-keripik.jpg',
+            default => null,
+        };
+        if ($this->category !== 'Konsol' && $menuPhoto !== null) {
+            return $menuPhoto;
+        }
+
+        return match ($this->platformKey()) {
             'ps5' => 'images/ps5-ultra.png','ps4' => 'images/ps4-pro.png','ps3' => 'images/ps3-unit.png','nintendo' => 'images/nintendo-unit.png',default => $this->category === 'Minuman' ? 'images/fnb-esteh.jpg' : 'images/fnb-kentang.jpg'
         };
     }
