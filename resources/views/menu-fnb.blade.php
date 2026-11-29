@@ -114,7 +114,7 @@
 
                             <div class="ps-fnb-body">
                                 <h3 class="ps-fnb-card-title">{{ $item['name'] }}</h3>
-                                <p class="ps-fnb-card-desc">{{ $item['desc'] }}</p><p class="ps-fnb-card-desc">{{ __('Stok:') }} {{ $item['stock'] }}</p>
+                                <p class="ps-fnb-card-desc">{{ $item['desc'] }}</p><p class="ps-fnb-card-stock">{{ __('Stok:') }} {{ $item['stock'] }}</p>
 
                                 <div class="ps-fnb-card-foot">
                                     <div>
