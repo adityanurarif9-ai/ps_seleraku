@@ -121,3 +121,8 @@ Admin memproses pesanan melalui /admin/food-orders: menunggu, sedang disiapkan, 
 Tombol Mulai sesi mengikuti jadwal reservasi (paling awal 15 menit sebelum jadwal). Mulai sekarang memerlukan konfirmasi perubahan jadwal, mempertahankan durasi penuh, dan tetap memeriksa bentrok unit. Pesan penolakan ditampilkan sebagai notifikasi, bukan hilang dalam modal.
 
 Jalankan migrasi sebelum menerbitkan versi ini agar tabel food_orders, food_order_items, dan notifications tersedia. Isi stok makanan nyata melalui katalog admin; sistem tidak mengarang stok yang tersedia.
+
+## Penerapan OOP
+
+Lihat [panduan OOP](docs/OOP.md) untuk contoh encapsulation, abstraction, inheritance, dan polymorphism pada perhitungan tarif reservasi serta struktur Kotlin Android.
+

@@ -11,7 +11,10 @@ use Illuminate\Validation\ValidationException;
 
 class RentalReservationManager
 {
-    public function __construct(private RentalAvailability $availability) {}
+    public function __construct(
+        private readonly RentalAvailability $availability,
+        private readonly RentalPricing $pricing,
+    ) {}
 
     private function admin(): void
     {
@@ -28,10 +31,8 @@ class RentalReservationManager
         if ($start < now()) {
             $start = CarbonImmutable::now();
         }
-        $minutes = $data['mode'] === 'daily' ? (int) $data['duration'] * 1440 : (int) $data['duration'];
-        if (($data['mode'] === 'daily' && $data['duration'] > 7) || ($data['mode'] === 'lounge' && ! in_array($minutes, [30, 60, 90, 120, 180, 240, 360, 480]))) {
-            throw ValidationException::withMessages(['duration' => __('Pilih durasi yang tersedia. Harian maksimal 7 hari.')]);
-        }
+        $tariff = $this->pricing->forMode($data['mode']);
+        $minutes = $tariff->durationMinutes((int) $data['duration']);
         $item = CatalogItem::findOrFail($data['catalog_item_id']);
         if (! $item->is_visible || $item->category !== 'Konsol' || ($data['mode'] === 'daily' && $item->daily_price === null)) {
             throw ValidationException::withMessages(['catalog_item_id' => __('Konsol atau tarif untuk mode sewa ini belum tersedia.')]);
@@ -39,9 +40,9 @@ class RentalReservationManager
         if (isset($data['unit_number']) && $data['unit_number'] > $item->stock) {
             throw ValidationException::withMessages(['unit_number' => 'Nomor unit tidak tersedia untuk konsol ini.']);
         }
-        $rate = $data['mode'] === 'daily' ? $item->daily_price : $item->price;
+        $rate = $tariff->unitRate($item);
 
-        return ['unit_number' => isset($data['unit_number']) ? (int) $data['unit_number'] : null, 'item' => $item, 'mode' => $data['mode'], 'starts_at' => $start, 'ends_at' => $start->addMinutes($minutes), 'duration_minutes' => $minutes, 'unit_rate' => $rate, 'total_price' => (int) round($rate * $minutes / ($data['mode'] === 'daily' ? 1440 : 60)), 'notes' => $data['notes'] ?? null, 'contact_name' => $data['contact_name'] ?? auth()->user()?->name, 'contact_phone' => $data['contact_phone'] ?? null];
+        return ['unit_number' => isset($data['unit_number']) ? (int) $data['unit_number'] : null, 'item' => $item, 'mode' => $data['mode'], 'starts_at' => $start, 'ends_at' => $start->addMinutes($minutes), 'duration_minutes' => $minutes, 'unit_rate' => $rate, 'total_price' => $tariff->totalPrice($rate, $minutes), 'notes' => $data['notes'] ?? null, 'contact_name' => $data['contact_name'] ?? auth()->user()?->name, 'contact_phone' => $data['contact_phone'] ?? null];
     }
 
     public function create(array $data): RentalReservation
