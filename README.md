@@ -125,4 +125,3 @@ Jalankan migrasi sebelum menerbitkan versi ini agar tabel food_orders, food_orde
 ## Penerapan OOP
 
 Lihat [panduan OOP](docs/OOP.md) untuk contoh encapsulation, abstraction, inheritance, dan polymorphism pada perhitungan tarif reservasi serta struktur Kotlin Android.
-
