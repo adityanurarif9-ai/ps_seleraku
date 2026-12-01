@@ -6,9 +6,15 @@ use App\Models\CatalogItem;
 
 class WebsiteCatalog
 {
-    public function data(): array
+    public function data(?string $page = null): array
     {
-        $items = CatalogItem::where('is_visible', true)->orderBy('id')->get();
+        $query = CatalogItem::where('is_visible', true);
+        if ($page === 'menu-fnb') {
+            $query->where('category', '!=', 'Konsol');
+        } elseif (in_array($page, ['home-page', 'page-ke2', 'sewa-harian'], true)) {
+            $query->where('category', 'Konsol');
+        }
+        $items = $query->orderBy('id')->get();
         $classicUnits = [];
         $proUnits = [];
         $dailyUnits = [];

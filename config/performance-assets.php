@@ -63,7 +63,7 @@ return json_decode(<<<'JSON'
     "pwa.css": "optimized/pwa.2f6c04ce88.css",
     "rentals.css": "optimized/rentals.6875374d76.css",
     "seleraku-pages.css": "optimized/seleraku-pages.9bf2ba0666.css",
-    "reference.css": "optimized/reference.c7cb23c8d0.css",
+    "reference.css": "optimized/reference.82a599ecf0.css",
     "console-pattern.css": "optimized/console-pattern.3f10ba99af.css"
   },
   "source_hashes": {
@@ -84,7 +84,7 @@ return json_decode(<<<'JSON'
     "pwa.css": "6ca664d8ade92c2853e37b4daad052ed507aa8b0f7dab16838473b1688719eb6",
     "rentals.css": "3ff5c433d0d63a73eea4efcfea940b5fa61024114d15b08a9766289915bf3e90",
     "seleraku-pages.css": "b126b4626e1b4cd936991d3cb43396b7076f560b3cd8f892ba3c1af59d1f2676",
-    "reference.css": "e146826105a16305fb3763a7942713bd5545ce122db68673894bdb08a183f45d",
+    "reference.css": "dd4a0d9dcf4cd319fb427d41e1fbd68f437a860b203409db58d82702a514ac30",
     "console-pattern.css": "8bd4acb70fe6f8387311ea8b9ad2e94de073efbce558259db8bc2ee72129b6cc"
   },
   "login": {

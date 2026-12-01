@@ -65,4 +65,22 @@ class WebsiteCatalogTest extends TestCase
         $this->get('/page-ke2')->assertOk()->assertSee('Unit 01')->assertSee('Unit 02')->assertSee('periksa jadwal lain')->assertDontSee('Estimasi selesai pk 16:30');
         $this->assertSame(1, app(RentalAvailability::class)->available($item, now(), now()->addHour()));
     }
+    public function test_food_page_does_not_query_console_reservations_or_sessions(): void
+    {
+        $this->console();
+        CatalogItem::create(['name' => 'Es Teh', 'category' => 'Minuman', 'price' => 4000, 'stock' => 5]);
+        $this->actingAs(User::factory()->create());
+        \Illuminate\Support\Facades\DB::enableQueryLog();
+        try {
+            $this->get('/menu-fnb')->assertOk()->assertSee('Es Teh')->assertDontSee('Console Sync Test');
+            $queries = \Illuminate\Support\Facades\DB::getQueryLog();
+        } finally {
+            \Illuminate\Support\Facades\DB::disableQueryLog();
+            \Illuminate\Support\Facades\DB::flushQueryLog();
+        }
+        foreach ($queries as $query) {
+            $this->assertStringNotContainsString('rental_reservations', $query['query']);
+            $this->assertStringNotContainsString('play_sessions', $query['query']);
+        }
+    }
 }

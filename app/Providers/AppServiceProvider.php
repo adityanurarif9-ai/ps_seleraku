@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('site', SiteContent::localizedValues());
         });
         View::composer(['home-page', 'page-ke2', 'sewa-harian', 'menu-fnb'], function ($view) {
-            $view->with(app(WebsiteCatalog::class)->data());
+            $view->with(app(WebsiteCatalog::class)->data($view->name()));
         });
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
