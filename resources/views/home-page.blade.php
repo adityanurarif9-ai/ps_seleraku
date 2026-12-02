@@ -3,6 +3,7 @@
 @section('content')
 @include('partials.hero-carousel')
 <div class="ps-home-canvas">
+<section class="web-wrap rs-start-here"><div><span class="web-eyebrow">{{ __('Mulai dari sini') }}</span><h2>{{ __('Mau sewa konsol?') }}</h2><p>{{ __('Pilih konsol dan jadwal, selesaikan pembayaran demo, lalu pantau status di Rental Saya.') }}</p></div><div class="web-actions"><a class="web-button" href="{{ route('reservations.create') }}">{{ __('Buat reservasi') }} →</a><a class="web-text-link" href="{{ route('reservations.index') }}">{{ __('Lihat rental saya') }}</a></div></section>
 @include('partials.console-intro')
 <section class="web-wrap" style="padding-top:24px"><div class="web-actions"><a class="web-button" href="{{ route('menu-fnb') }}">{{ __('Pilih makanan & minuman') }}</a><a class="web-text-link" href="{{ route('food-orders.index') }}">{{ __('Pesanan Makanan') }}</a></div></section>
 

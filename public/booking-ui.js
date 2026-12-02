@@ -16,4 +16,7 @@
  mode.addEventListener('change',showIdentity);showIdentity();
  mode.addEventListener('change',drawDurations);duration.addEventListener('change',drawDurations);start.addEventListener('change',markDates);consoleSelect.addEventListener('change',preview);
  drawDurations();markDates();preview();
+ // Native selects remain available when JavaScript is unavailable.
+ if(durations.children.length)form.querySelector('[data-rs-native-duration]')?.setAttribute('hidden','');
+ if(form.querySelector('[data-rs-mode]'))form.querySelector('[data-rs-native-mode]')?.setAttribute('hidden','');
 })();

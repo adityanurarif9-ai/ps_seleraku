@@ -49,12 +49,16 @@ var psTr = window.psT || (value => value);
                 const response = await fetch(rental.dataset.statusUrl, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
                 if (!response.ok) throw new Error(psTr('Status belum dapat diperbarui. Coba muat ulang atau masuk kembali.'));
                 const data = await response.json();
+                if(data.journey){
+                    const title=rental.querySelector('[data-rs-next-title]'),message=rental.querySelector('[data-rs-next-message]');
+                    if(title)title.textContent=data.journey.title;if(message)message.textContent=data.journey.message;
+                    rental.querySelectorAll('[data-rs-journey-step]').forEach(step=>{const n=Number(step.dataset.rsJourneyStep),active=n===data.journey.step;step.classList.toggle('is-current',active);step.classList.toggle('is-done',data.journey.step>n);if(active)step.setAttribute('aria-current','step');else step.removeAttribute('aria-current');});
+                }
                 currentStatus = data.status; endsAt = data.timer_ends_at; initial = data.remaining; left = initial; running = data.running; anchor = performance.now();
                 rental.querySelector('[data-rs-status]').textContent = data.label;
                 const timerTitle=rental.querySelector('[data-rs-timer-title]'),timerState=rental.querySelector('[data-rs-timer-state]');
                 if(timerTitle && data.timer_title)timerTitle.textContent=data.timer_title;
                 if(timerState)timerState.textContent=data.label;
-                const flow=rental.querySelector('[data-rs-flow]');if(flow)flow.hidden=data.status!=='pending';
                 const pay=rental.querySelector('[data-rs-pay]');if(pay)pay.hidden=data.payment_ready||!['pending','confirmed'].includes(data.status);
                 rental.querySelector('[data-rs-price]').textContent = data.price;
                 rental.querySelector('[data-rs-duration]').textContent = data.duration_minutes;

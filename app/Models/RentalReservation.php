@@ -96,6 +96,29 @@ class RentalReservation extends Model
         };
     }
 
+    public function journey(): array
+    {
+        if (in_array($this->status, ['cancelled', 'rejected'])) {
+            return ['step'=>0, 'title'=>__('Reservasi tidak aktif'), 'message'=>__('Pesanan ini tidak akan memulai timer. Kembali ke Rental Saya untuk melihat pesanan lain atau membuat reservasi baru.')];
+        }
+        if ($this->status === 'completed') {
+            return ['step'=>5, 'title'=>__('Rental selesai'), 'message'=>__('Rincian dan struk rental tersedia di bawah. Kamu bisa membuat reservasi baru dari Rental Saya.')];
+        }
+        if ($this->status === 'playing') {
+            return ['step'=>4, 'title'=>$this->timerSeconds() === 0 ? __('Waktu habis') : __('Pantau waktu mainmu'), 'message'=>$this->timerSeconds() === 0 ? $this->timerHint() : __('Biarkan halaman ini terbuka untuk melihat sisa waktu. Aktifkan alarm jika ingin diberi tahu saat waktu habis.')];
+        }
+        if (! $this->paymentReady()) {
+            return ['step'=>2, 'title'=>__('Selesaikan pembayaran demo'), 'message'=>__('Jadwal tersimpan. Lanjutkan pembayaran demo agar pesanan bisa diproses admin.')];
+        }
+        if ($this->status === 'confirmed') {
+            return $this->mode === 'daily'
+                ? ['step'=>3, 'title'=>__('Siapkan pengambilan konsol'), 'message'=>__('Bawa identitas asli dan jaminan ke tempat rental. Admin memeriksa persyaratan sebelum memulai sewa.')]
+                : ['step'=>3, 'title'=>__('Datang sesuai jadwal'), 'message'=>__('Admin sudah menyetujui jadwal. Saat kamu siap, minta admin memulai sesi. Timer akan berjalan otomatis.')];
+        }
+
+        return ['step'=>3, 'title'=>__('Tunggu konfirmasi admin'), 'message'=>__('Pembayaran demo selesai. Cek status di halaman ini; kamu tidak perlu membuat pesanan lagi.')];
+    }
+
     public function reference(): string
     {
         return 'PS-'.str_pad((string) $this->id, 6, '0', STR_PAD_LEFT);
