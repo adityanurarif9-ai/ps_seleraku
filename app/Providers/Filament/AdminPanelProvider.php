@@ -35,6 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications()
             ->databaseNotificationsPolling('10s')
             ->brandName('PS Seleraku Admin')
+            ->favicon(fn () => asset('icons/brand-v2-192.png').'?v=tab-3')
             ->brandLogo(fn () => new HtmlString(view('filament.brand-logo')->render()))
             ->brandLogoHeight('3rem')
             ->font('Poppins')

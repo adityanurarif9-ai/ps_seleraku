@@ -8,6 +8,8 @@ window.psT = (function (messages) { return function (text) { return messages[tex
 <link rel="stylesheet" href="{{ \App\Support\SiteAsset::url('reference.css') }}">
 <script src="{{ \App\Support\SiteAsset::url('reference.js') }}" defer></script>
 @endif
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('icons/brand-v2-192.png') }}?v=tab-3">
+<link rel="shortcut icon" type="image/x-icon" href="{{ asset('favicon.ico') }}?v=tab-3">
 <link rel="manifest" href="{{ \App\Support\SiteAsset::url('manifest.webmanifest') }}?v=brand-2">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ \App\Support\SiteAsset::url('icons/brand-v2-apple.png') }}">
 <meta name="mobile-web-app-capable" content="yes">
