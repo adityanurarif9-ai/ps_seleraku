@@ -31,7 +31,7 @@ class CatalogPlatformTest extends TestCase
         $this->assertDatabaseHas('catalog_items',['id'=>$item->id,'platform'=>'Xbox Series S','price'=>14000]);
         $this->get('/page-ke2')->assertSee('Xbox Edit')->assertSee('Rp 14.000')->assertDontSee('Xbox Demo');
         Livewire::test(ManageCatalogItems::class)->callTableAction('delete',$item)->assertHasNoTableActionErrors();
-        $this->assertDatabaseMissing('catalog_items',['id'=>$item->id]);
+        $this->assertSoftDeleted('catalog_items',['id' => $item->id]);
         $this->get('/page-ke2')->assertDontSee('Xbox Edit');
     }
 

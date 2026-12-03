@@ -4,11 +4,11 @@ Tanggal pemeriksaan: 3 Desember 2026. Dokumen ini mengikuti migration proyek saa
 
 ## Status yang sudah diperiksa
 
-- Aplikasi dari konfigurasi lokal saat diperiksa terhubung ke TiDB Cloud, database ps_seleraku. Semua 13 migration sudah dijalankan.
+- Aplikasi dari konfigurasi lokal saat diperiksa terhubung ke TiDB Cloud, database ps_seleraku. Semua 13 migration saat pemeriksaan awal sudah dijalankan.
 - MySQL Laragon dapat diakses di 127.0.0.1:3306, database ps_seleraku. Semua 13 migration tersedia. Kolom pada 11 tabel bisnis/pendukung utama cocok dengan TiDB.
 - Data TiDB dan Laragon terpisah. Jumlah baris berbeda dan tidak ada replikasi otomatis. Jangan mengedit website publik lalu mencari hasilnya pada database Laragon.
 - CRUD katalog diuji melalui action admin Livewire dan halaman pengguna pada database tes. Insert/read/update/hide/delete juga diuji pada MySQL Laragon melalui model dan penyedia data website dalam transaksi rollback; tidak meninggalkan produk uji.
-- Produk yang sudah mempunyai riwayat tidak boleh dihapus sembarangan. Gunakan Tampilkan di website = mati agar riwayat transaksi tetap utuh.
+- Hapus katalog memakai soft delete (deleted_at). Produk hilang dari katalog aktif, riwayat tetap tersimpan, dan admin dapat memulihkan lewat filter Produk terhapus. Reservasi atau sesi aktif harus diselesaikan/dibatalkan dahulu.
 - Platform konsol bisa dipilih dari daftar atau ditambahkan dengan tombol +. Nama sendiri maksimal 20 karakter mengikuti tipe kolom yang sudah ada. Nama baru disimpan di catalog_items.platform bersama produk, kemudian muncul sebagai pilihan produk berikutnya. Tidak ada tabel master platform terpisah.
 - Nomor perangkat 01, 02, dst berasal dari stock katalog dan unit_number reservasi/sesi. Tidak ada tabel console_units terpisah pada implementasi ini.
 
@@ -37,7 +37,7 @@ DB_USERNAME/DB_PASSWORD di atas mengikuti konfigurasi Laragon laptop saat pemeri
 
 | Tindakan | Tabel utama | Bentuk SQL |
 | --- | --- | --- |
-| Tambah/edit/hapus konsol atau makanan | catalog_items | INSERT / UPDATE / DELETE |
+| Tambah/edit/hapus konsol atau makanan | catalog_items | INSERT / UPDATE; hapus mengisi deleted_at |
 | Ubah judul, kontak, alamat website | site_contents.data (JSON) | UPDATE |
 | Pemain membuat reservasi | rental_reservations | INSERT |
 | Konfirmasi/tolak reservasi | rental_reservations.status | UPDATE |
@@ -84,7 +84,7 @@ Relasi notifications menggunakan notifiable_type dan notifiable_id (polimorfik L
 4. Edit harga/stok/platform; refresh hasil SELECT dan halaman website.
 5. Buat satu reservasi dan pembayaran demo; tunjukkan foreign key, status, dan total di tabel terkait.
 6. Konfirmasi dan mulai sesi di admin; tunjukkan play_sessions dan timer pelanggan.
-7. Hapus hanya produk demo yang belum dipakai transaksi. Untuk produk bersejarah, demonstrasikan sembunyikan produk.
+7. Hapus hanya produk demo yang belum dipakai transaksi. Tunjukkan deleted_at pada produk terhapus, lalu pulihkan melalui filter Produk terhapus.
 8. Simpan proyek, ERD asli, materi, browser admin/pelanggan, database client, dan Android Studio pada laptop yang terhubung HDMI. Uji koneksi dan APK sebelum giliran tampil.
 
 Jangan menampilkan .env, kata sandi, secret OAuth, token, hash password, atau foto identitas di TV. SQL contoh memilih kolom yang diperlukan untuk penjelasan.

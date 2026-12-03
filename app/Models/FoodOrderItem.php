@@ -15,6 +15,6 @@ class FoodOrderItem extends Model
 
     public function catalogItem()
     {
-        return $this->belongsTo(CatalogItem::class);
+        return $this->belongsTo(CatalogItem::class)->withTrashed();
     }
 }

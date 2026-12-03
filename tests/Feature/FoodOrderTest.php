@@ -89,7 +89,7 @@ class FoodOrderTest extends TestCase
         $this->get('/pesanan-makanan')->assertRedirect(route('login'));
     }
 
-    public function test_admin_can_prepare_finish_or_reject_and_catalog_history_cannot_be_deleted(): void
+    public function test_admin_can_process_orders_and_permanent_catalog_history_is_protected(): void
     {
         $food = $this->food();
         $player = User::factory()->create();
@@ -97,7 +97,7 @@ class FoodOrderTest extends TestCase
         $order = FoodOrder::firstOrFail();
         $admin = User::factory()->create(['is_admin' => true]);
         $this->actingAs($admin);
-        $this->assertFalse($admin->can('delete', $food));
+        $this->assertFalse($admin->can('forceDelete', $food));
         Livewire::test(ManageFoodOrders::class)->assertCanSeeTableRecords([$order])->callTableAction('preparing', $order)->assertHasNoTableActionErrors();
         $this->assertSame('preparing', $order->fresh()->status);
         $this->actingAs($player)->post(route('food-orders.cancel', $order))->assertSessionHasErrors('order');

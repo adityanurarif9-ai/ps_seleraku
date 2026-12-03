@@ -45,7 +45,7 @@ class PlaySessionManager
         $this->authorize();
 
         return DB::transaction(function () use ($session, $action, $minutes) {
-            $item = CatalogItem::whereKey($session->catalog_item_id)->lockForUpdate()->firstOrFail();
+            $item = CatalogItem::withTrashed()->whereKey($session->catalog_item_id)->lockForUpdate()->firstOrFail();
             $s = PlaySession::lockForUpdate()->findOrFail($session->id);
             if ($s->status === 'finished') {
                 return $s;

@@ -77,7 +77,7 @@ class FoodOrderManager
             }
             if (in_array($status, ['rejected', 'cancelled'])) {
                 foreach ($o->items as $line) {
-                    CatalogItem::whereKey($line->catalog_item_id)->increment('stock', $line->quantity);
+                    CatalogItem::withTrashed()->whereKey($line->catalog_item_id)->increment('stock', $line->quantity);
                 }
             }
             $o->update(['status' => $status]);

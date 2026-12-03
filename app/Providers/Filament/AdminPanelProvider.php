@@ -41,6 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="stylesheet" href="'.asset('admin.css').'?v='.filemtime(public_path('admin.css')).'">'))
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => new HtmlString('<link rel="stylesheet" href="'.SiteAsset::url('console-pattern.css').'">'))
             ->renderHook(PanelsRenderHook::AUTH_LOGIN_FORM_AFTER, fn () => view('filament.admin-login-note'), scopes: AdminLogin::class)
+            ->renderHook(PanelsRenderHook::PAGE_START, fn () => view('filament.session-alerts'))
             ->homeUrl(fn () => Dashboard::getUrl())
             ->colors(['primary' => Color::Blue])
             ->pages([Dashboard::class, WebsiteSettings::class])

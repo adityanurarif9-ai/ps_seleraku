@@ -31,6 +31,7 @@ Route::view('/tentang', 'site.about')->name('tentang');
 Route::view('/cara-sewa', 'site.how-to')->name('cara-sewa');
 Route::view('/kontak', 'site.contact')->name('kontak');
 
+Route::get('/admin/session-alerts', \App\Http\Controllers\AdminSessionAlertsController::class)->middleware(['auth', 'throttle:60,1,admin-session-alerts-'])->name('admin.session-alerts');
 Route::redirect('/login/admin', '/admin/login');
 Route::get('/', [SessionController::class, 'landing']);
 

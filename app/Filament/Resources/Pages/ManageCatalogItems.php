@@ -9,7 +9,7 @@ class ManageCatalogItems extends ManageRecords
 {
     public function getSubheading(): ?string
     {
-        return 'Tambah, edit, atau hapus produk. Perubahan langsung tampil di website. Produk yang punya riwayat transaksi dapat disembunyikan lewat Edit agar riwayat tetap tersimpan.';
+        return 'Tambah, edit, atau hapus produk. Perubahan langsung tampil di website. Hapus menyimpan riwayat dan bisa dipulihkan lewat filter Produk terhapus. Selesaikan reservasi atau sesi aktif sebelum menghapus konsol.';
     }
 
     protected static string $resource = CatalogItemResource::class;

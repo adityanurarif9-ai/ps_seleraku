@@ -143,7 +143,7 @@ class PaymentFlowTest extends TestCase
         Livewire::test(ManageCatalogItems::class)->callTableAction('addConsole', data: ['name' => 'PlayStation Admin', 'category' => 'Konsol', 'platform' => 'ps3', 'price' => 8000, 'daily_price' => 60000, 'stock' => 3, 'is_visible' => true])->assertHasNoTableActionErrors();
         $this->get('/page-ke2')->assertSee('PlayStation Admin · 01')->assertSee('PlayStation Admin · 03');
         Livewire::test(ManageCatalogItems::class)->callTableAction('delete',$food);
-        $this->assertDatabaseMissing('catalog_items',['id' => $food->id]);
+        $this->assertSoftDeleted('catalog_items',['id' => $food->id]);
         $this->get('/menu-fnb')->assertDontSee('Menu admin baru');
     }
 }

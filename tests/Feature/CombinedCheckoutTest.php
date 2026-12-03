@@ -107,7 +107,7 @@ class CombinedCheckoutTest extends TestCase
     {
         $this->get('/demo-timer')->assertRedirect(route('login'));
         $this->actingAs(User::factory()->create());
-        $this->get('/demo-timer')->assertOk()->assertSee('00:00:10')->assertSee('data-alarm-enable',false)->assertSee('data-demo-start',false)->assertHeader('Cache-Control','no-store, private');
+        $this->get('/demo-timer')->assertOk()->assertSee('00:00:10')->assertSee('data-alarm-test',false)->assertSee('data-demo-start',false)->assertHeader('Cache-Control','no-store, private');
         $this->assertDatabaseCount('rental_reservations',0);
         $this->assertDatabaseCount('play_sessions',0);
     }

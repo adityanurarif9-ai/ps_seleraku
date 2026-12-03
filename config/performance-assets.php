@@ -46,6 +46,7 @@ return json_decode(<<<'JSON'
     "icons/brand-v2-192.png": "optimized/brand-icon-96.d92183b3d8.webp",
     "hero.png": "optimized/hero-1280.c86c82e6a8.webp",
     "selo.webp": "optimized/selo-160.6e7bbbe707.webp",
+    "admin-rental-alert.js": "optimized/admin-rental-alert.c2a39cfda2.js",
     "timer-demo.js": "optimized/timer-demo.19c21d6b3e.js",
     "selo.js": "optimized/selo.4db80e4f01.js",
     "login.js": "optimized/login.271cc3ce98.js",
@@ -56,7 +57,7 @@ return json_decode(<<<'JSON'
     "reference.js": "optimized/reference.99305da8f1.js",
     "hero-carousel.js": "optimized/hero-carousel.a1cfade7d5.js",
     "booking-ui.js": "optimized/booking-ui.8e21cef632.js",
-    "rental-alert.js": "optimized/rental-alert.c515d5c036.js",
+    "rental-alert.js": "optimized/rental-alert.ed88d3dc3c.js",
     "demo-checkout.js": "optimized/demo-checkout.51755b29a6.js",
     "site.css": "optimized/site.82010db371.css",
     "selo.css": "optimized/selo.4633bb8b8d.css",
@@ -68,6 +69,7 @@ return json_decode(<<<'JSON'
     "console-pattern.css": "optimized/console-pattern.3f10ba99af.css"
   },
   "source_hashes": {
+    "admin-rental-alert.js": "6a7a3b729f6ce504ae11c19c50517129e3ea77fe13174bf64a48654c93b9f29a",
     "timer-demo.js": "adce4e6958aaa243378fc4f2a711051ba94f0ba3027d8c7812a6b2a35bf9fe68",
     "selo.js": "9a05193ba081d3692ef3e545df8fa7c2955338660e09af7bcd7f3176f7968d3f",
     "login.js": "f7d7e0f374d3d5de111a1fe8aca16c625e29885537186fc9e7cb094880b1eac2",
@@ -78,7 +80,7 @@ return json_decode(<<<'JSON'
     "reference.js": "259a95fcf33d60b04783cb27dc813f71acddcc2b4161c6e082dd47ae89fd1f59",
     "hero-carousel.js": "be8faa21bc604bf9929e69673325158a28ed2724daf1b716a5e08ff7a0b4ff8b",
     "booking-ui.js": "ce5c2efb466dd7b949f8ecf63f8dda28240be8443f59d17ad2d75da740bf7f55",
-    "rental-alert.js": "d49f3b0ac5c2d71022b542aaa80ddc9bbf125d57cb223d16b35cd6d8b8870a94",
+    "rental-alert.js": "c20bd9bfe6a975ee4a1226ae3f72e777efd4569c83d892508fb6c660a6a2de9d",
     "demo-checkout.js": "120e34668c751b8860cff5aca971802a015540f60e8e8fc28620831a342510a7",
     "site.css": "82010db371dcbae2bd92bb55d5f2899115761f8f4cef6783a5640b52bf2c1a04",
     "selo.css": "fbb1dd9bd7f585ffb5897466b3e95be77d6550a22ac92b354cbde03c77765639",

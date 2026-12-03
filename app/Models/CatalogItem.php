@@ -7,6 +7,8 @@ use Illuminate\Validation\ValidationException;
 
 class CatalogItem extends Model
 {
+    use \Illuminate\Database\Eloquent\SoftDeletes;
+
     public const CATEGORIES = [
         'Konsol' => 'Konsol',
         'Makanan' => 'Makanan',
@@ -85,6 +87,16 @@ class CatalogItem extends Model
 
     protected static function booted(): void
     {
+        static::deleting(function (self $item) {
+            \Illuminate\Support\Facades\DB::transaction(function () use ($item) {
+                self::whereKey($item->id)->lockForUpdate()->firstOrFail();
+                if (RentalReservation::where('catalog_item_id', $item->id)->whereIn('status', ['pending','confirmed','playing'])->exists()
+                    || PlaySession::where('catalog_item_id', $item->id)->where(function ($q) { $q->where('status','paused')->orWhere(fn ($q) => $q->where('status','running')->where('ends_at','>',now())); })->exists()) {
+                    throw ValidationException::withMessages(['catalog'=>'Produk masih memiliki reservasi atau sesi aktif. Selesaikan atau batalkan dahulu sebelum menghapus.']);
+                }
+            });
+        });
+
         static::updating(function (self $item) {
             if ($item->category !== 'Konsol' || ! $item->isDirty('stock') || $item->stock >= $item->getOriginal('stock')) {
                 return;

@@ -69,9 +69,17 @@ class CatalogItemResource extends Resource
                 TextColumn::make('daily_price')->label('Tarif harian')->formatStateUsing(fn ($state) => $state === null ? '—' : 'Rp'.number_format($state, 0, ',', '.')),
                 TextColumn::make('is_visible')->label('Website')->formatStateUsing(fn ($state) => $state ? 'Tampil' : 'Disembunyikan')->badge(),
             ])
-            ->filters([SelectFilter::make('category')->label('Kategori')->options(CatalogItem::CATEGORIES)])
+            ->filters([SelectFilter::make('category')->label('Kategori')->options(CatalogItem::CATEGORIES), \Filament\Tables\Filters\TrashedFilter::make()->label('Produk terhapus')])
             ->headerActions([CreateAction::make()->label('Tambah makanan / minuman'), CreateAction::make('addConsole')->label('Tambah konsol')->fillForm(['category' => 'Konsol', 'stock' => 1, 'is_visible' => true])])
-            ->recordActions([EditAction::make()->label('Edit'), DeleteAction::make()->label('Hapus')]);
+            ->recordActions([EditAction::make()->label('Edit'), DeleteAction::make()->label('Hapus')->modalHeading('Hapus produk dari katalog?')->modalDescription('Produk akan hilang dari katalog dan dapat dipulihkan lewat filter Produk terhapus. Riwayat transaksi tetap tersimpan. Produk dengan reservasi atau sesi aktif belum dapat dihapus.')->action(function (CatalogItem $record) {
+                try { \Illuminate\Support\Facades\DB::transaction(fn () => $record->delete()); \Filament\Notifications\Notification::make()->title('Produk dihapus dari katalog')->success()->send(); }
+                catch (\Illuminate\Validation\ValidationException $exception) { \Filament\Notifications\Notification::make()->title('Produk belum dapat dihapus')->body(collect($exception->errors())->flatten()->first())->danger()->persistent()->send(); }
+            }), \Filament\Actions\RestoreAction::make()->label('Pulihkan')]);
+    }
+
+    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return parent::getEloquentQuery()->withoutGlobalScopes([\Illuminate\Database\Eloquent\SoftDeletingScope::class]);
     }
 
     public static function getPages(): array

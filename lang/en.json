@@ -785,5 +785,10 @@
   "Sudah klik tautannya?": "Already clicked the link?",
   "Periksa status verifikasi": "Check verification status",
   "Keluar / gunakan akun lain": "Sign out / use another account",
-  "Setelah daftar, verifikasi alamat email melalui tautan yang kami kirim sebelum masuk ke beranda.": "After registering, verify your email using the link we send before opening the home page."
+  "Setelah daftar, verifikasi alamat email melalui tautan yang kami kirim sebelum masuk ke beranda.": "After registering, verify your email using the link we send before opening the home page.",
+  "Alarm disiapkan otomatis. Waktu tetap dipantau server dan admin.": "The alarm is prepared automatically. Time is still monitored by the server and admin.",
+  "Tekan Mulai demo untuk mencoba hitung mundur dan alarm.": "Press Start demo to test the countdown and alarm.",
+  "Alarm siap otomatis. Waktu tetap dipantau server dan admin.": "Alarm ready automatically. Time is monitored by the server and admin.",
+  "Browser menunggu interaksi untuk suara. Klik atau sentuh halaman; waktu tetap dipantau admin.": "The browser needs interaction for sound. Click or touch the page; the admin still monitors the time.",
+  "Suara dibatasi browser. Peringatan waktu habis tetap tampil dan tercatat di admin.": "The browser restricted sound. The expiry notice still appears and remains visible to the admin."
 }
