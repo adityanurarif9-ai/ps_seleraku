@@ -39,7 +39,18 @@ class CatalogItemResource extends Resource
             TextInput::make('daily_price')->label('Tarif harian / 24 jam')->integer()->minValue(0)->maxValue(100000000)->prefix('Rp')->helperText('Kosongkan jika konsol tidak tersedia untuk sewa harian.')->visible(fn (Get $get) => $get('category') === 'Konsol'),
             TextInput::make('stock')->label('Stok / total unit')->integer()->minValue(0)->maxValue(100000)->required()->helperText('Untuk konsol: jumlah perangkat bernomor 01, 02, dan seterusnya. Jangan turunkan jumlah jika unit terakhir masih digunakan.'),
             Toggle::make('is_visible')->label('Tampilkan di website')->default(true),
-            Select::make('platform')->label('Platform konsol')->options(['ps5' => 'PlayStation 5', 'ps4' => 'PlayStation 4', 'ps3' => 'PlayStation 3', 'nintendo' => 'Nintendo', 'other' => 'Lainnya'])->visible(fn (Get $get) => $get('category') === 'Konsol')->required(fn (Get $get) => $get('category') === 'Konsol'),
+            Select::make('platform')->label('Platform konsol')
+                ->options(fn () => CatalogItem::platformOptions())
+                ->searchable()->native(false)
+                ->placeholder('Pilih atau tambah nama platform')
+                ->getOptionLabelUsing(fn ($value) => CatalogItem::PLATFORMS[$value] ?? ($value === 'other' ? null : $value))
+                ->createOptionForm([TextInput::make('name')->label('Nama platform')->placeholder('Contoh: Xbox Series X')->required()->maxLength(20)->rules(['not_in:other,Lainnya'])])
+                ->createOptionUsing(fn (array $data): string => CatalogItem::normalizePlatform($data['name']))
+                ->createOptionModalHeading('Tambah nama platform konsol')
+                ->helperText('Pilih dari daftar atau tekan + untuk nama sendiri, maksimal 20 karakter. Nama baru disimpan bersama produk dan dapat dipilih lagi.')
+                ->rules(['string', 'max:20', 'not_in:other'])
+                ->visible(fn (Get $get) => $get('category') === 'Konsol')
+                ->required(fn (Get $get) => $get('category') === 'Konsol'),
             Textarea::make('description')->label('Deskripsi / spesifikasi')->rows(3)->maxLength(2000),
             TextInput::make('image_path')->label('Gambar')->maxLength(500)->regex('~^(?:https://[^\\s]+|images/[A-Za-z0-9/_.-]+)$~')->helperText('Gunakan URL HTTPS atau gambar yang sudah ada, misalnya images/ps5-ultra.png.'),
             TagsInput::make('games')->label('Daftar game')->visible(fn (Get $get) => $get('category') === 'Konsol')->rules(['array', 'max:30'])->nestedRecursiveRules(['string', 'max:100']),
@@ -52,6 +63,7 @@ class CatalogItemResource extends Resource
             ->columns([
                 TextColumn::make('name')->label('Nama')->searchable()->sortable(),
                 TextColumn::make('category')->label('Kategori')->badge(),
+                TextColumn::make('platform')->label('Platform')->formatStateUsing(fn ($state) => CatalogItem::PLATFORMS[$state] ?? ($state === 'other' ? 'Perlu diisi' : $state))->placeholder('—')->searchable(),
                 TextColumn::make('price')->label('Harga / tarif')->formatStateUsing(fn ($state) => 'Rp'.number_format($state, 0, ',', '.'))->sortable(),
                 TextColumn::make('stock')->label('Stok / total unit')->sortable(),
                 TextColumn::make('daily_price')->label('Tarif harian')->formatStateUsing(fn ($state) => $state === null ? '—' : 'Rp'.number_format($state, 0, ',', '.')),

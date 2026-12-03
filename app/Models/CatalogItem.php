@@ -14,6 +14,37 @@ class CatalogItem extends Model
         'Camilan' => 'Camilan',
     ];
 
+    public const PLATFORMS = [
+        'ps5' => 'PlayStation 5',
+        'ps4' => 'PlayStation 4',
+        'ps3' => 'PlayStation 3',
+        'nintendo' => 'Nintendo Switch',
+    ];
+
+    public static function platformOptions(): array
+    {
+        $options = self::PLATFORMS;
+        foreach (self::where('category', 'Konsol')->whereNotNull('platform')->distinct()->orderBy('platform')->pluck('platform') as $platform) {
+            if ($platform !== 'other' && trim($platform) !== '') {
+                $options[$platform] ??= $platform;
+            }
+        }
+
+        return $options;
+    }
+
+    public static function normalizePlatform(?string $value): ?string
+    {
+        $value = trim($value ?? '');
+        foreach (self::PLATFORMS as $key => $label) {
+            if (strcasecmp($value, $key) === 0 || strcasecmp($value, $label) === 0) {
+                return $key;
+            }
+        }
+
+        return $value === '' ? null : $value;
+    }
+
     protected $attributes = ['is_visible' => true];
 
     protected $fillable = ['name', 'category', 'price', 'stock', 'daily_price', 'platform', 'description', 'image_path', 'games', 'is_visible'];
@@ -48,7 +79,7 @@ class CatalogItem extends Model
         }
 
         return match ($this->platformKey()) {
-            'ps5' => 'images/ps5-ultra.png','ps4' => 'images/ps4-pro.png','ps3' => 'images/ps3-unit.png','nintendo' => 'images/nintendo-unit.png',default => $this->category === 'Minuman' ? 'images/fnb-esteh.jpg' : 'images/fnb-kentang.jpg'
+            'ps5' => 'images/ps5-ultra.png','ps4' => 'images/ps4-pro.png','ps3' => 'images/ps3-unit.png','nintendo' => 'images/nintendo-unit.png',default => $this->category === 'Konsol' ? 'logo-ps-seleraku-transparent.png' : ($this->category === 'Minuman' ? 'images/fnb-esteh.jpg' : 'images/fnb-kentang.jpg')
         };
     }
 
