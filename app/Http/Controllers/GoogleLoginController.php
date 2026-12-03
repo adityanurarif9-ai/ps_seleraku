@@ -113,6 +113,8 @@ class GoogleLoginController extends Controller
             return $this->failed('Akun sedang diproses pada tab lain. Coba masuk kembali dari tombol Google.');
         }
 
+        if (!$user->hasVerifiedEmail()) $user->markEmailAsVerified();
+
         return $this->signedIn($request, $user);
     }
 

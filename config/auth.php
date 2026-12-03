@@ -110,6 +110,8 @@ return [
     |
     */
 
+    'email_verification_required' => env('EMAIL_VERIFICATION_REQUIRED', false),
+    'verification' => ['expire' => 60],
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];

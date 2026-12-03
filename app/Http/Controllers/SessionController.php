@@ -39,6 +39,11 @@ class SessionController extends Controller
 
         $request->session()->regenerate();
 
+        if (config('auth.email_verification_required') && !$request->user()->is_admin && !$request->user()->hasVerifiedEmail()) {
+            $request->session()->forget('url.intended');
+            return redirect()->route('verification.notice')->with('verification_status', app(\App\Services\VerificationMailer::class)->send($request->user()));
+        }
+
         return redirect()->intended(auth()->user()->is_admin ? url('/admin') : route('home-page'));
     }
 

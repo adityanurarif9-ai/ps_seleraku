@@ -48,6 +48,13 @@ Route::middleware('guest')->group(function () {
 Route::get('/demo-bayar/{payment}', [TestPaymentController::class, 'scan'])->middleware(['signed', 'throttle:60,1,scan-demo-'])->name('payments.scan');
 Route::post('/demo-bayar/{payment}', [TestPaymentController::class, 'scanPay'])->middleware(['signed', 'throttle:20,1,scan-demo-pay-'])->name('payments.scan-pay');
 Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [\App\Http\Controllers\EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::post('/email/verification-notification', [\App\Http\Controllers\EmailVerificationController::class, 'resend'])->middleware('throttle:6,1,email-verify-')->name('verification.send');
+    Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1,email-link-'])->name('verification.verify');
+    Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+});
+
+Route::middleware(['auth', \App\Http\Middleware\EnsurePlayerEmailVerified::class])->group(function () {
     Route::get('/demo-timer', fn () => response()->view('rentals.timer-demo')->header('Cache-Control', 'private, no-store'))->name('timer.demo');
     Route::get('/reservasi/{reservation}/identitas', [RentalIdentityController::class, 'show'])->middleware('throttle:20,1,identity-')->name('reservations.identity');
     Route::get('/pembayaran/{payment}/status', [TestPaymentController::class, 'status'])->middleware('throttle:120,1,payment-status-')->name('payments.status');
@@ -87,5 +94,5 @@ Route::middleware('auth')->group(function () {
     Route::post('/reservasi/{reservation}/batal', [RentalReservationController::class, 'cancel'])->name('reservations.cancel');
     Route::post('/reservasi/{reservation}/tambah-waktu', [RentalReservationController::class, 'extend'])->middleware('throttle:10,1,rental-extension-')->name('reservations.extend');
 
-    Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+
 });

@@ -29,6 +29,11 @@ class RegistrationController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        if (config('auth.email_verification_required')) {
+            $status = app(\App\Services\VerificationMailer::class)->send($user);
+            return redirect()->route('verification.notice')->with('verification_status', $status);
+        }
+
         return redirect()->route('home-page')->with('success', __('Akun pemain berhasil dibuat. Selamat datang di PS Seleraku.'));
     }
 }

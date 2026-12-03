@@ -33,6 +33,7 @@
                 @if($errors->any())
                     <p class="error" id="login-error" role="alert">{{ $errors->first() }}</p>
                 @endif
+                @if(config('auth.email_verification_required'))<p class="field-help">{{ __('Setelah daftar, verifikasi alamat email melalui tautan yang kami kirim sebelum masuk ke beranda.') }}</p>@endif
                 <form action="{{ route('register') }}" method="post" class="login-form" data-submit-label="DAFTAR SEKARANG">
                     @csrf
                     <label for="name">{{ __('NAMA LENGKAP') }}</label><input id="name" name="name" value="{{ old('name') }}" autocomplete="name" minlength="2" maxlength="100" placeholder="{{ __('Nama lengkapmu') }}" required>
