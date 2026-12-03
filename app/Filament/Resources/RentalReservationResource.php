@@ -27,7 +27,7 @@ class RentalReservationResource extends Resource
     {
         RentalIdentity::purgeExpired();
 
-        return $t->query(RentalReservation::query()->with(['user', 'catalogItem', 'playSession', 'identity:id,rental_reservation_id,document_type,expires_at,verified_at']))->poll('10s')->defaultSort('id', 'desc')->columns([
+        return $t->query(RentalReservation::query()->with(['user', 'catalogItem', 'playSession', 'testPayment.foodOrder', 'identity:id,rental_reservation_id,document_type,expires_at,verified_at']))->poll('10s')->defaultSort('id', 'desc')->columns([
             TextColumn::make('id')->label('Kode')->formatStateUsing(fn ($state) => 'PS-'.str_pad((string) $state, 6, '0', STR_PAD_LEFT))->sortable(),
             TextColumn::make('user.name')->label('Pelanggan')->searchable(),
             TextColumn::make('contact_name')->label('Nama penyewa')->toggleable(isToggledHiddenByDefault: true),
@@ -40,7 +40,8 @@ class RentalReservationResource extends Resource
             TextColumn::make('testPayment.status')->label('Pembayaran uji')->formatStateUsing(fn ($state) => match ($state) {
                 'simulated_paid' => 'Simulasi berhasil (bukan lunas)','failed' => 'Simulasi gagal',default => 'Belum dibayar (uji)'
             })->placeholder('Belum dibayar (uji)')->toggleable(),
-            TextColumn::make('total_price')->label('Biaya')->formatStateUsing(fn ($state) => 'Rp'.number_format($state, 0, ',', '.')),
+            TextColumn::make('total_price')->label('Biaya sewa')->formatStateUsing(fn ($state) => 'Rp'.number_format($state, 0, ',', '.')),
+            TextColumn::make('testPayment.amount')->label('Total pembayaran uji')->formatStateUsing(fn ($state) => 'Rp'.number_format($state, 0, ',', '.'))->description(fn (RentalReservation $record) => $record->testPayment?->food_order_id ? 'Termasuk makanan & minuman' : 'Sewa konsol')->toggleable(),
             TextColumn::make('status')->label('Status')->formatStateUsing(fn (RentalReservation $record) => $record->statusLabel())->badge()->color(fn ($state) => match ($state) {
                 'pending' => 'warning','confirmed' => 'info','playing' => 'success','rejected','cancelled' => 'danger',default => 'gray'
             }),

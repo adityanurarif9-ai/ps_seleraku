@@ -100,13 +100,18 @@ class TestPaymentController extends Controller
         DB::transaction(function () use ($payment, $method, $result) {
             // Same lock order as payment creation: order, then payment.
             $record = $payment->rental_reservation_id ? RentalReservation::lockForUpdate()->findOrFail($payment->rental_reservation_id) : FoodOrder::lockForUpdate()->findOrFail($payment->food_order_id);
+            $food = $payment->rental_reservation_id && $payment->food_order_id ? FoodOrder::lockForUpdate()->findOrFail($payment->food_order_id) : null;
             $p = TestPayment::lockForUpdate()->findOrFail($payment->id);
             if ($p->status === 'simulated_paid') {
                 return;
             }
-            abort_if(in_array($record->status, ['cancelled', 'rejected', 'completed']), 422);
+            abort_if(in_array($record->status, ['cancelled', 'rejected', 'completed']) || ($food && in_array($food->status, ['cancelled', 'rejected', 'completed'])), 422);
+            abort_unless($record->user_id === $p->user_id && (! $food || $food->user_id === $p->user_id), 403);
             $p->update(['method' => $method, 'status' => $result === 'success' ? 'simulated_paid' : 'failed', 'simulated_at' => now()]);
             if ($result === 'success') {
+                if ($food) {
+                    app(AdminAlerts::class)->send('Pembayaran menu gabungan selesai', $food->reference().' • '.$record->reference(), url('/admin/food-orders'));
+                }
                 app(AdminAlerts::class)->send('Pembayaran demo selesai', $record->reference().' — siap diperiksa', url($p->rental_reservation_id ? '/admin/rental-reservations' : '/admin/food-orders'));
             }
         }, 3);

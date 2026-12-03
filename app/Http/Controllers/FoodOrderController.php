@@ -34,6 +34,11 @@ class FoodOrderController extends Controller
     public function cancel(FoodOrder $order, FoodOrderManager $manager)
     {
         abort_unless($order->user_id === auth()->id(), 403);
+        if ($order->testPayment?->rentalReservation && $order->testPayment->status !== 'simulated_paid') {
+            app(\App\Services\RentalReservationManager::class)->cancel($order->testPayment->rentalReservation);
+
+            return redirect()->route('reservations.show', $order->testPayment->rentalReservation, status: 303);
+        }
         $manager->change($order, 'cancelled');
 
         return redirect()->route('food-orders.index', status: 303);

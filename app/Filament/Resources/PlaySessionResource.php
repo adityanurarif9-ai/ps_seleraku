@@ -59,7 +59,7 @@ class PlaySessionResource extends Resource
             TextColumn::make('hourly_rate')->label('Estimasi biaya durasi')->state(fn (PlaySession $record) => 'Rp'.number_format($record->estimatedPrice(), 0, ',', '.'))->tooltip('Berdasarkan durasi yang dipesan dan tarif saat sesi dimulai; bukan status pembayaran.'),
             TextColumn::make('created_at')->label('Mulai')->dateTime('d M, H:i')->sortable(),
         ])->filters([SelectFilter::make('status')->label('Status tersimpan')->options(['running' => 'Berjalan / waktu habis', 'paused' => 'Dijeda', 'finished' => 'Selesai'])])
-            ->headerActions([CreateAction::make()->label('Mulai sesi')->using(fn (array $data) => app(PlaySessionManager::class)->start($data))])
+            ->headerActions([Action::make('timer_demo')->label('Uji timer 10 detik')->url(fn () => route('timer.demo'))->color('gray'), CreateAction::make()->label('Mulai sesi')->using(fn (array $data) => app(PlaySessionManager::class)->start($data))])
             ->recordActions([
                 Action::make('pause')->label('Jeda')->color('warning')->visible(fn (PlaySession $record) => $record->displayStatus() === 'running')->action(fn (PlaySession $record) => app(PlaySessionManager::class)->change($record, 'pause')),
                 Action::make('resume')->label('Lanjutkan')->color('success')->visible(fn (PlaySession $record) => $record->status === 'paused')->action(fn (PlaySession $record) => app(PlaySessionManager::class)->change($record, 'resume')),

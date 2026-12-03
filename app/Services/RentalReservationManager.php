@@ -130,6 +130,10 @@ class RentalReservationManager
                 throw ValidationException::withMessages(['reservation' => 'Sesi yang sudah dimulai tidak dapat dibatalkan.']);
             }
             $r->update(['status' => 'cancelled']);
+            $payment = $r->testPayment;
+            if ($payment && $payment->status !== 'simulated_paid' && $payment->foodOrder?->status === 'pending') {
+                app(FoodOrderManager::class)->change($payment->foodOrder, 'cancelled');
+            }
         });
     }
 

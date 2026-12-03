@@ -16,7 +16,7 @@ class RentalReservationController extends Controller
     public function index(Request $request)
     {
         $history = $request->query('tab') === 'history';
-        $q = RentalReservation::where('user_id', $request->user()->id)->with(['catalogItem', 'playSession']);
+        $q = RentalReservation::where('user_id', $request->user()->id)->with(['catalogItem', 'playSession', 'testPayment.foodOrder']);
         if ($history) {
             $q->whereIn('status', ['completed', 'cancelled', 'rejected']);
         } else {
@@ -34,28 +34,46 @@ class RentalReservationController extends Controller
             'ps5' => str_contains($i->name, '5'),'ps4' => str_contains($i->name, '4'),'ps3' => str_contains($i->name, '3'),'nintendo' => str_contains(strtolower($i->name), 'nintendo'),default => false
         });
 
-        return view('rentals.create', compact('items', 'selected'));
+        $foodLines = app(\App\Services\ShoppingCart::class)->lines()->filter(fn ($line) => $line['item']->category !== 'Konsol');
+        $foodTotal = $foodLines->sum(fn ($line) => $line['price'] * $line['quantity']);
+
+        return view('rentals.create', compact('items', 'selected', 'foodLines', 'foodTotal'));
     }
 
     public function availability(Request $request, RentalReservationManager $manager, RentalAvailability $availability)
     {
         $q = $manager->quote($request->only(['catalog_item_id', 'mode', 'duration', 'starts_at', 'notes', 'contact_name', 'contact_phone', 'unit_number']));
 
-        return response()->json(['available' => $availability->available($q['item'], $q['starts_at'], $q['ends_at'], null, null, $q['unit_number']), 'total_price' => $q['total_price'], 'ends_at' => $q['ends_at']->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB', 'duration_minutes' => $q['duration_minutes']])->header('Cache-Control', 'no-store, private');
+        $foodTotal = $request->boolean('include_cart_food') && config('payments.demo_enabled')
+            ? app(\App\Services\ShoppingCart::class)->lines()->filter(fn ($line) => $line['item']->category !== 'Konsol')->sum(fn ($line) => $line['price'] * $line['quantity']) : 0;
+
+        return response()->json(['food_total'=>$foodTotal, 'checkout_total'=>$q['total_price']+$foodTotal, 'available' => $availability->available($q['item'], $q['starts_at'], $q['ends_at'], null, null, $q['unit_number']), 'total_price' => $q['total_price'], 'ends_at' => $q['ends_at']->setTimezone('Asia/Jakarta')->format('d M Y, H:i').' WIB', 'duration_minutes' => $q['duration_minutes']])->header('Cache-Control', 'no-store, private');
     }
 
     public function store(Request $request, RentalReservationManager $manager)
     {
         $manager->quote($request->only(['catalog_item_id', 'mode', 'duration', 'starts_at', 'notes', 'contact_name', 'contact_phone', 'unit_number']));
+        $request->validate(['include_cart_food'=>'nullable|boolean', 'food_request_key'=>'required_if:include_cart_food,1|nullable|uuid']);
         $upload = app(RentalIdentityUpload::class);
         $identity = $upload->prepare($request);
         $r = DB::transaction(function () use ($request, $manager, $upload, $identity) {
             $reservation = $manager->create($request->only(['catalog_item_id', 'mode', 'duration', 'starts_at', 'notes', 'contact_name', 'contact_phone', 'unit_number']));
             $upload->attach($reservation, $identity);
+            if ($request->boolean('include_cart_food')) {
+                app(\App\Services\RentalFoodCheckout::class)->attach($reservation, ['request_key'=>$request->input('food_request_key')]);
+            }
 
             return $reservation;
         });
 
+        $cart = session('shopping_cart', []);
+        if ($r->testPayment?->foodOrder) {
+            foreach ($r->testPayment->foodOrder->items as $line) {
+                unset($cart[$line->catalog_item_id]);
+            }
+        }
+        unset($cart[$r->catalog_item_id.($r->unit_number ? ':'.$r->unit_number : '')]);
+        session()->put('shopping_cart', $cart);
         if (config('payments.demo_enabled')) {
             return app(TestPaymentController::class)->reservation($r);
         }
@@ -66,7 +84,7 @@ class RentalReservationController extends Controller
     public function show(RentalReservation $reservation)
     {
         Gate::authorize('view', $reservation);
-        $reservation->load(['catalogItem', 'playSession', 'extensions']);
+        $reservation->load(['catalogItem', 'playSession', 'extensions', 'testPayment.foodOrder.items']);
 
         return view('rentals.show', compact('reservation'));
     }

@@ -29,10 +29,17 @@
     document.addEventListener('click', event => {
         if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         const link = event.target.closest?.('a[href]');
-        if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+        if (!link || link.hasAttribute('data-no-loading') || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
         const url = new URL(link.href, location.href);
-        if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol) || (url.pathname === location.pathname && url.search === location.search)) return;
+        if (url.origin !== location.origin || !['http:', 'https:'].includes(url.protocol) || (url.hash && url.pathname === location.pathname && url.search === location.search)) return;
         queueMicrotask(() => { if (!event.defaultPrevented) begin(); });
+    });
+    document.addEventListener('ps:loading', event => { if(event.detail?.active)begin(event.detail.button);else finish(); });
+    document.addEventListener('pointerup', event => {
+        const button=event.target.closest?.('button');
+        if(!button||button.disabled||event.defaultPrevented)return;
+        button.classList?.add('ps-button-feedback');
+        window.setTimeout(()=>button.classList?.remove('ps-button-feedback'),220);
     });
     document.addEventListener('submit', event => {
         queueMicrotask(() => {
