@@ -236,5 +236,11 @@
   "Suara dibatasi browser. Peringatan waktu habis tetap tampil dan tercatat di admin.": "The browser restricted sound. The expiry notice still appears and remains visible to the admin.",
   "Ulangi demo 10 detik": "Restart 10-second demo",
   "Demo selesai. Kamu bisa mencoba lagi.": "Demo complete. You can try again.",
-  "Demo sedang berjalan. Tunggu sampai hitung mundur selesai.": "Demo running. Wait for the countdown to finish."
+  "Demo sedang berjalan. Tunggu sampai hitung mundur selesai.": "Demo running. Wait for the countdown to finish.",
+  "Pembayaran dari HP sudah diterima oleh sistem demo. Tidak ada uang yang dipindahkan.": "The demo system received the payment from your phone. No money was transferred.",
+  "Membuka detail pesanan untuk melihat konfirmasi admin dan timer…": "Opening your booking details for admin confirmation and the timer…",
+  "Periksa status sekarang": "Check status now",
+  "Tidak ada uang yang dipindahkan. Tunggu konfirmasi admin; timer berjalan setelah admin memulai sesi.": "No money was transferred. Wait for admin confirmation; the timer starts when the admin starts your session.",
+  "Game apa saja yang tersedia?": "What games are available?",
+  "Daftar game": "Game list"
 }

@@ -17,6 +17,7 @@
             </div>
         </div>
         <div class="selo-suggestions" aria-label="{{ __('Pertanyaan cepat') }}">
+            <button type="button" data-question="Game apa saja yang tersedia?">{{ __('Daftar game') }}</button>
             <button type="button" data-question="Berapa tarif konsol?"><span aria-hidden="true">Rp</span> {{ __('Cek tarif') }}</button>
             <button type="button" data-question="Bagaimana cara reservasi?"><span aria-hidden="true">↗</span> {{ __('Cara reservasi') }}</button>
             <button type="button" data-question="Bagaimana melihat sisa waktu?"><span aria-hidden="true">◷</span> {{ __('Sisa waktu') }}</button>

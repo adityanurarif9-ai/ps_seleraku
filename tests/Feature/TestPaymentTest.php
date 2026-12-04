@@ -73,4 +73,23 @@ class TestPaymentTest extends TestCase
         $this->assertSame('simulated_paid',$p->fresh()->status);
         $this->assertSame('pending',$o->fresh()->status);
     }
+
+    public function test_phone_scan_updates_laptop_status_without_starting_the_rental(): void
+    {
+        $reservation = $this->booking();
+        $owner = auth()->user();
+        $this->post(route('payments.reservation', $reservation));
+        $payment = TestPayment::firstOrFail();
+        $scan = $payment->demoScanUrl();
+        $this->get(route('payments.show', $payment))->assertSee('data-pay-success', false)->assertSee('data-pay-refresh', false);
+        $this->getJson(route('payments.status', $payment))->assertJsonPath('status', 'pending');
+        auth()->logout(); // The phone is a different session and need not log in.
+        $this->post($scan)->assertStatus(303);
+        $this->actingAs($owner)->getJson(route('payments.status', $payment))->assertOk()
+            ->assertJsonPath('status', 'simulated_paid')->assertJsonPath('next', route('reservations.show', $reservation));
+        $this->get(route('reservations.show', $reservation))->assertSee('Pembayaran demo berhasil')->assertSee('Tunggu konfirmasi admin');
+        $this->assertSame('pending', $reservation->fresh()->status);
+        $this->assertNull($reservation->fresh()->play_session_id);
+        $this->actingAs(User::factory()->create())->getJson(route('payments.status', $payment))->assertForbidden();
+    }
 }

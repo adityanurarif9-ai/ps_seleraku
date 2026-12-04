@@ -1,6 +1,9 @@
 @extends('rentals.layout')
 @section('title', __('Detail rental'))
 @section('content')
+@if($reservation->testPayment?->status === 'simulated_paid')
+<div class="rs-panel" role="status" style="border-color:#15803d;margin-bottom:1rem"><strong>{{ __('Pembayaran demo berhasil') }}</strong><p>{{ __('Tidak ada uang yang dipindahkan. Tunggu konfirmasi admin; timer berjalan setelah admin memulai sesi.') }}</p></div>
+@endif
 <a class="rs-back" href="{{ route('reservations.index') }}">{{ __('← Rental Saya') }}</a>
 <section id="rs-live-rental" data-alert-owner="{{ auth()->id()===$reservation->user_id ? 'true' : 'false' }}" data-reservation-id="{{ $reservation->id }}" data-initial-status="{{ $reservation->status }}" data-initial-end="{{ $reservation->playSession?->ends_at?->toIso8601String() }}" data-status-url="{{ route('reservations.status',$reservation) }}" data-initial-seconds="{{ $reservation->timerSeconds() }}" data-initial-running="{{ $reservation->timerRunning() ? 'true' : 'false' }}">
 <header class="rs-heading"><div><p class="rs-eyebrow">{{ $reservation->reference() }}</p><h1>{{ $reservation->catalogItem->name }}@if($reservation->unit_number) · {{ str_pad((string)$reservation->unit_number,2,'0',STR_PAD_LEFT) }}@endif</h1><p>{{ $reservation->mode==='daily'?__('Sewa harian — bawa pulang'):__('Main di tempat') }}</p></div><span class="rs-tag" data-rs-status>{{ $reservation->statusLabel() }}</span></header>

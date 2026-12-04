@@ -8,7 +8,25 @@ use Illuminate\Support\Str;
 
 class SeloAssistant
 {
-    public function answer(string $message): array
+    public function answer(string $message, array $context = []): array
+    {
+        $text = Str::lower(Str::ascii($message));
+        $en = app()->getLocale() === 'en';
+        if (preg_match('/\b(bayar|pembayaran|payment|payments|qris|dana|midtrans|transfer|scan|pindai)\b/', $text)) {
+            return ['reply' => $en
+                ? 'Payments currently use a website demo, not Midtrans or an active QRIS payment. No money is transferred. Scan the QR using your phone camera, open the link in a browser, then press Pay demo. Keep the checkout page open on your laptop: it checks the server and shows success automatically. After the demo payment, wait for admin confirmation; the admin starts your play timer.'
+                : 'Pembayaran saat ini memakai demo website, belum Midtrans atau QRIS aktif. Tidak ada uang yang dipindahkan. Pindai QR dengan kamera HP, buka tautannya di browser, lalu tekan Bayar demo. Biarkan halaman pembayaran di laptop terbuka: status diperiksa ke server dan hasil berhasil muncul otomatis. Setelah demo dibayar, tunggu konfirmasi admin; timer main dimulai oleh admin.',
+                'links' => [['label' => $en ? 'My Rentals' : 'Rental Saya', 'url' => route('reservations.index')]]];
+        }
+        $catalog = app(SeloCatalogAnswers::class)->answer($message, $context);
+        if ($catalog) return $catalog;
+        if (! preg_match('/\b(halo|hai|hi|hello|help|bantu|selo|terima\s*kasih|thanks?|password|sandi|login|masuk|daftar|akun|account|google|tambah|perpanjang|extend|extension|timer|waktu|sisa|pause|jeda|berhenti|status|riwayat|time|remaining|history|batal|cancel|pesan|reservasi|booking|book|reserve|reservation|jadwal|sewa|rental|rent|harga|tarif|biaya|price|prices|cost|rate|rates|konsol|consoles?|playstation|ps\s*[345]|nintendo|switch|harian|tersedia|kosong|stok|availability|available|makan|makanan|minum|minuman|menu|camilan|snack|food|drinks?|install|instal|aplikasi|app|iphone|android|pasang|alamat|lokasi|buka|tutup|operasional|refund|telepon|whatsapp|kontak|contact|email|address|location|hours)\b/', $text)) {
+            return ['reply' => $en ? 'I only help with PS Seleraku rentals: consoles, listed games, prices, bookings, food orders, demo payments, and play time. Try asking “What games are on PS5?”' : 'Aku khusus membantu rental PS Seleraku: konsol, daftar game, tarif, reservasi, pesanan makanan, pembayaran demo, dan waktu main. Coba tanya “Game PS5 ada apa saja?”', 'links' => []];
+        }
+        return $this->answerRental($message);
+    }
+
+    private function answerRental(string $message): array
     {
         if (app()->getLocale() === 'en') return $this->answerEnglish($message);
 
@@ -29,7 +47,7 @@ class SeloAssistant
             $reply = 'Buka Rental Saya lalu pilih detail pesanan. Tombol batalkan tersedia sebelum sesi bermain dimulai. Untuk sesi yang sudah dimulai, hubungi pengelola.';
             $links = $this->rentals();
         } elseif ($has('/\b(pesan|reservasi|booking|jadwal|sewa|rental)\b/') && ! $has('/\b(harga|tarif|biaya|berapa|harian|hari)\b/')) {
-            $reply = 'Cara reservasi:\n1. Masuk atau buat akun.\n2. Pilih konsol, tanggal, jam, dan durasi.\n3. Periksa perkiraan biaya lalu kirim reservasi.\n4. Pantau konfirmasi admin di Rental Saya.\nKetersediaan diperiksa kembali ketika reservasi dikonfirmasi.';
+            $reply = 'Cara reservasi:\n1. Masuk atau buat akun.\n2. Pilih konsol, tanggal, jam, dan durasi.\n3. Periksa total, kirim reservasi, lalu selesaikan pembayaran demo.\n4. Pantau konfirmasi admin di Rental Saya.\nKetersediaan diperiksa kembali ketika reservasi dikonfirmasi.';
             $links = [['label' => 'Buat reservasi', 'url' => route('reservations.create')], ...$this->rentals()];
         } elseif ($has('/\b(makan|makanan|minum|minuman|menu|camilan|snack)\b/')) {
             $items = CatalogItem::where('is_visible', true)->where('category', '!=', 'Konsol')->orderBy('id')->limit(12)->get();
@@ -103,7 +121,7 @@ class SeloAssistant
             if ($items->isEmpty()) $reply='No matching consoles are currently listed. Please check the console catalog.';
             $links=[['label'=>'Check availability and cost','url'=>route('reservations.create')]];
         } elseif ($has('/\b(book|booking|reservation|reserve|reservasi|jadwal|sewa|pesan)\b/')) {
-            $reply='Sign in, choose your console, date, time, and duration, then review the estimated cost and submit your booking. Track confirmation in My Rentals. Sending a request does not confirm a console.';
+            $reply='Sign in, choose your console, date, time, and duration, then review the total, submit your booking, and complete the demo payment. Track confirmation in My Rentals. Sending a request does not confirm a console.';
             $links=[['label'=>'Book a session','url'=>route('reservations.create')], ...$links];
         } elseif ($has('/\b(food|drink|snack|menu|makanan|minuman)\b/')) {
             $reply='Browse Food & Drinks for the current menu. Check stock and ordering details with the team.';
