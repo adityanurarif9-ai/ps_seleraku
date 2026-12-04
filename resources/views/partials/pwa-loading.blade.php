@@ -1,5 +1,5 @@
 <div class="app-splash" role="status" aria-live="polite"><div class="app-welcome"><img src="{{ \App\Support\SiteAsset::url('logo-ps-seleraku-transparent.png') }}" alt="PS Seleraku" width="640" height="213" decoding="async"><p class="app-welcome-eyebrow">{{ __('WAKTUNYA MAIN') }}</p><h1>{{ __('Selamat datang di') }}<br><strong>PS Seleraku.</strong></h1><p>{{ __('Pilih konsol, pesan jadwal, dan nikmati waktu mainmu.') }}</p><span class="app-welcome-track" aria-hidden="true"><i></i></span></div></div>
-<div class="page-loading" hidden role="status" aria-label="{{ __('Memuat halaman') }}"></div>
+<div class="page-loading" hidden role="progressbar" aria-label="{{ __('Perkiraan progres pemuatan halaman') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="page-loading-fill" data-loading-fill></span><span class="page-loading-label"><span>{{ __('Memuat halaman') }}</span><strong data-loading-percent>0%</strong></span></div>
 
 @include('partials.selo')
 
