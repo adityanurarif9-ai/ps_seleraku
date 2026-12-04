@@ -13,6 +13,8 @@ use Filament\Tables\Table;
 
 class RentalExtensionRequestResource extends Resource
 {
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-plus-circle';
+
     protected static ?string $model = RentalExtensionRequest::class;
 
     protected static ?string $pluralModelLabel = 'Permintaan tambah waktu';

@@ -19,6 +19,8 @@ use Illuminate\Validation\ValidationException;
 
 class RentalReservationResource extends Resource
 {
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-calendar-days';
+
     protected static ?string $model = RentalReservation::class;
 
     protected static ?string $pluralModelLabel = 'Reservasi pengguna';

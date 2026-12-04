@@ -12,6 +12,8 @@ use Filament\Schemas\Schema;
 
 class WebsiteSettings extends Page
 {
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-pencil-square';
+
     protected static ?string $title = 'Isi Website';
 
     public function getTitle(): string

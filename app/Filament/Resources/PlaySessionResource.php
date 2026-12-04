@@ -19,6 +19,8 @@ use Filament\Tables\Table;
 
 class PlaySessionResource extends Resource
 {
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-clock';
+
     protected static ?string $model = PlaySession::class;
 
     protected static ?string $pluralModelLabel = 'Sesi main';

@@ -22,6 +22,8 @@ use Illuminate\Validation\Rules\Unique;
 
 class CatalogItemResource extends Resource
 {
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-tv';
+
     protected static ?string $model = CatalogItem::class;
 
     protected static ?string $pluralModelLabel = 'Katalog';

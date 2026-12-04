@@ -14,6 +14,8 @@ use Illuminate\Validation\ValidationException;
 
 class FoodOrderResource extends Resource
 {
+    protected static string | \BackedEnum | null $navigationIcon = 'heroicon-o-shopping-bag';
+
     protected static ?string $model = FoodOrder::class;
 
     protected static ?string $pluralModelLabel = 'Pesanan kedai';
