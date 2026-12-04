@@ -25,21 +25,21 @@ class LowStockItems extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->heading('Perlu diperiksa')
-            ->description('Stok katalog, bukan status pemakaian atau reservasi langsung.')
+            ->heading(__('Perlu diperiksa'))
+            ->description(__('Stok katalog, bukan status pemakaian atau reservasi langsung.'))
             ->query(CatalogItem::query()->where('stock', '<=', 2))
             ->defaultSort('stock')
             ->columns([
-                TextColumn::make('name')->label('Nama item')->searchable(),
-                TextColumn::make('category')->label('Kategori')->badge(),
-                TextColumn::make('stock')->label('Stok')->badge()
+                TextColumn::make('name')->label(__('Nama item'))->searchable(),
+                TextColumn::make('category')->label(__('Kategori'))->formatStateUsing(fn ($state) => __($state))->badge(),
+                TextColumn::make('stock')->label(__('Stok'))->badge()
                     ->color(fn ($state) => $state === 0 ? 'danger' : 'warning')->sortable(),
-                TextColumn::make('updated_at')->label('Diperbarui')->dateTime('d M Y, H:i')->sortable(),
+                TextColumn::make('updated_at')->label(__('Diperbarui'))->dateTime('d M Y, H:i')->sortable(),
             ])
-            ->headerActions([Action::make('manage')->label('Kelola stok')->url(CatalogItemResource::getUrl())])
+            ->headerActions([Action::make('manage')->label(__('Kelola stok'))->url(CatalogItemResource::getUrl())])
             ->paginated([5, 10, 25])
             ->defaultPaginationPageOption(5)
-            ->emptyStateHeading('Stok dalam kondisi cukup')
-            ->emptyStateDescription('Tidak ada item dengan stok 2 atau kurang.');
+            ->emptyStateHeading(__('Stok dalam kondisi cukup'))
+            ->emptyStateDescription(__('Tidak ada item dengan stok 2 atau kurang.'));
     }
 }

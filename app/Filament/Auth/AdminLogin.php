@@ -22,44 +22,44 @@ class AdminLogin extends Login
 
     public function getHeading(): string
     {
-        return 'Masuk sebagai admin';
+        return __('Masuk sebagai admin');
     }
 
     public function getTitle(): string
     {
-        return 'Login Admin';
+        return __('Login Admin');
     }
 
     public function getSubheading(): ?string
     {
-        return 'Kelola reservasi, waktu main, konsol, dan menu kedai.';
+        return __('Kelola reservasi, waktu main, konsol, dan menu kedai.');
     }
 
     protected function getEmailFormComponent(): Component
     {
-        return parent::getEmailFormComponent()->label('Email admin');
+        return parent::getEmailFormComponent()->label(__('Email admin'));
     }
 
     protected function getPasswordFormComponent(): Component
     {
-        return parent::getPasswordFormComponent()->label('Kata sandi');
+        return parent::getPasswordFormComponent()->label(__('Kata sandi'));
     }
 
     protected function getRememberFormComponent(): Component
     {
-        return parent::getRememberFormComponent()->label('Ingat saya');
+        return parent::getRememberFormComponent()->label(__('Ingat saya'));
     }
 
     protected function getAuthenticateFormAction(): Action
     {
-        return parent::getAuthenticateFormAction()->label('Masuk ke dashboard');
+        return parent::getAuthenticateFormAction()->label(__('Masuk ke dashboard'));
     }
 
     protected function getFormActions(): array
     {
         return [
             $this->getAuthenticateFormAction(),
-            Action::make('playerLogin')->label('Kembali ke login pemain')->url(route('login'))->color('gray')->link(),
+            Action::make('playerLogin')->label(__('Kembali ke login pemain'))->url(route('login'))->color('gray')->link(),
         ];
     }
 }

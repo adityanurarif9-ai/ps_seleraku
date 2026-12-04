@@ -66,7 +66,7 @@ class FoodOrderManager
             CatalogItem::whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get();
             $o = FoodOrder::lockForUpdate()->findOrFail($order->id);
             if (in_array($status, ['preparing', 'ready', 'completed']) && ! $o->paymentReady()) {
-                throw ValidationException::withMessages(['payment' => 'Selesaikan pembayaran demo sebelum pesanan diproses.']);
+                throw ValidationException::withMessages(['payment' => __('Selesaikan pembayaran demo sebelum pesanan diproses.')]);
             }
             if ($o->status === $status) {
                 return;

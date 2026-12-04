@@ -91,7 +91,10 @@ class WebsiteCatalog
         }
         foreach ([&$classicUnits, &$proUnits, &$dailyUnits, &$packages, &$fnbItems] as &$group) {
             foreach ($group as &$entry) {
-                foreach (['statusLabel', 'btnText', 'ctaText', 'gamesHeading', 'badge', 'pill', 'unitType', 'unit', 'note'] as $key) {
+                if (isset($entry['features'])) {
+                    $entry['features'] = array_map(fn ($text) => __($text), $entry['features']);
+                }
+                foreach (['statusLabel', 'btnText', 'ctaText', 'gamesHeading', 'badge', 'pill', 'unitType', 'unit', 'note', 'desc', 'spec', 'specFull', 'footerLabel'] as $key) {
                     if (isset($entry[$key])) {
                         $entry[$key] = __($entry[$key]);
                     }

@@ -19,17 +19,17 @@ class PlaySessionManager
     {
         $this->authorize();
         if ($reservation && ! $reservation->fresh()->paymentReady()) {
-            throw ValidationException::withMessages(['payment' => 'Selesaikan pembayaran demo sebelum mulai sesi.']);
+            throw ValidationException::withMessages(['payment' => __('Selesaikan pembayaran demo sebelum mulai sesi.')]);
         }
         if ($reservation && $reservation->fresh()->requires_identity_check && ! $reservation->fresh()->pickup_verified_at) {
-            throw ValidationException::withMessages(['identity' => 'Periksa identitas asli dan jaminan di tempat sebelum mulai sesi.']);
+            throw ValidationException::withMessages(['identity' => __('Periksa identitas asli dan jaminan di tempat sebelum mulai sesi.')]);
         }
         $data = validator($data, ['catalog_item_id' => 'required|integer', 'unit_number' => 'nullable|integer|min:1', 'customer_name' => 'required|string|max:100', 'minutes' => 'required|integer|min:1|max:'.($reservation ? 10080 : 1440)])->validate();
 
         return DB::transaction(function () use ($data, $reservation) {
             $item = CatalogItem::lockForUpdate()->findOrFail($data['catalog_item_id']);
             if ($item->category !== 'Konsol') {
-                throw ValidationException::withMessages(['catalog_item_id' => 'Pilih item kategori Konsol.']);
+                throw ValidationException::withMessages(['catalog_item_id' => __('Pilih item kategori Konsol.')]);
             }
             $unitNumber = $reservation?->unit_number ?? ($data['unit_number'] ?? null);
             $unitNumber ??= app(RentalAvailability::class)->chooseUnit($item, now(), now()->addMinutes((int) $data['minutes']), $reservation?->id);
@@ -57,7 +57,7 @@ class PlaySessionManager
                 $s->ends_at = null;
                 $s->finished_at = now();
             } elseif ($remaining === 0) {
-                throw ValidationException::withMessages(['session' => 'Waktu sudah habis. Akhiri sesi ini lalu mulai sesi baru.']);
+                throw ValidationException::withMessages(['session' => __('Waktu sudah habis. Akhiri sesi ini lalu mulai sesi baru.')]);
             } elseif ($action === 'pause' && $s->status === 'running') {
                 $s->remaining_seconds = $remaining;
                 $s->status = 'paused';
@@ -68,7 +68,7 @@ class PlaySessionManager
                 $s->ends_at = now()->addSeconds($remaining);
             } elseif ($action === 'extend') {
                 if ($minutes < 1 || $minutes > 1440 || $s->total_seconds + $minutes * 60 > 604800) {
-                    throw ValidationException::withMessages(['minutes' => 'Tambahan waktu 1?1440 menit, total maksimal 7 hari.']);
+                    throw ValidationException::withMessages(['minutes' => __('Tambahan waktu 1?1440 menit, total maksimal 7 hari.')]);
                 }
                 app(RentalAvailability::class)->ensure($item, now(), now()->addSeconds($remaining + $minutes * 60), null, $s->id, $s->unit_number);
                 $s->total_seconds += $minutes * 60;

@@ -116,7 +116,7 @@
         <div style="font-size:11.5px;font-weight:800;letter-spacing:0.06em;color:#94a3b8;text-transform:uppercase;">Game Terinstal &amp; Siap Main:</div>
         <div id="ps-detail-games" class="ps-detail-tags"></div>
         <div class="ps-modal-summary" style="margin-bottom:16px;">
-            <span style="font-size:13px;color:#cbd5e1;">Tarif Sewa</span>
+            <span style="font-size:13px;color:#cbd5e1;">{{ __("Tarif Sewa") }}</span>
             <strong id="ps-detail-rate">Rp 0 / jam</strong>
         </div>
         <div style="display:flex;gap:10px;justify-content:flex-end;">
@@ -135,7 +135,7 @@
         </div>
         <p id="ps-info-body" style="white-space:pre-line;color:#cbd5e1;font-size:13.5px;line-height:1.7;margin:0 0 18px;"></p>
         <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="ps-nav-cta" data-close-modal style="padding:10px 20px;border-radius:8px;">Mengerti</button>
+            <button type="button" class="ps-nav-cta" data-close-modal style="padding:10px 20px;border-radius:8px;">{{ __("Mengerti") }}</button>
         </div>
     </div>
 </div>

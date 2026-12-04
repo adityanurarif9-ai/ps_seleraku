@@ -92,7 +92,7 @@ class CatalogItem extends Model
                 self::whereKey($item->id)->lockForUpdate()->firstOrFail();
                 if (RentalReservation::where('catalog_item_id', $item->id)->whereIn('status', ['pending','confirmed','playing'])->exists()
                     || PlaySession::where('catalog_item_id', $item->id)->where(function ($q) { $q->where('status','paused')->orWhere(fn ($q) => $q->where('status','running')->where('ends_at','>',now())); })->exists()) {
-                    throw ValidationException::withMessages(['catalog'=>'Produk masih memiliki reservasi atau sesi aktif. Selesaikan atau batalkan dahulu sebelum menghapus.']);
+                    throw ValidationException::withMessages(['catalog'=>__('Produk masih memiliki reservasi atau sesi aktif. Selesaikan atau batalkan dahulu sebelum menghapus.')]);
                 }
             });
         });
@@ -104,7 +104,7 @@ class CatalogItem extends Model
             $reserved = RentalReservation::where('catalog_item_id', $item->id)->where('unit_number', '>', $item->stock)->whereIn('status', ['confirmed', 'playing'])->exists();
             $playing = PlaySession::where('catalog_item_id', $item->id)->where('unit_number', '>', $item->stock)->whereIn('status', ['running', 'paused'])->exists();
             if ($reserved || $playing) {
-                throw ValidationException::withMessages(['stock' => 'Unit bernomor terakhir masih memiliki reservasi atau sesi. Selesaikan dahulu sebelum mengurangi jumlah perangkat.']);
+                throw ValidationException::withMessages(['stock' => __('Unit bernomor terakhir masih memiliki reservasi atau sesi. Selesaikan dahulu sebelum mengurangi jumlah perangkat.')]);
             }
         });
     }

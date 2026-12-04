@@ -123,7 +123,7 @@ class GoogleLoginController extends Controller
         $link = $request->session()->get('google_link');
         if (! is_array($link) || ($link['expires_at'] ?? 0) < time()) {
             $request->session()->forget('google_link');
-            throw ValidationException::withMessages(['google' => 'Konfirmasi Google kedaluwarsa. Mulai lagi dari tombol Google.'])->redirectTo(route('login'));
+            throw ValidationException::withMessages(['google' => __('Konfirmasi Google kedaluwarsa. Mulai lagi dari tombol Google.')])->redirectTo(route('login'));
         }
 
         return $link;
@@ -143,10 +143,10 @@ class GoogleLoginController extends Controller
         $user = DB::transaction(function () use ($request, $link) {
             $user = User::lockForUpdate()->findOrFail($link['user_id']);
             if ($user->email !== $link['email'] || $user->google_id || ! Hash::check($request->input('password'), $user->password)) {
-                throw ValidationException::withMessages(['password' => 'Kata sandi belum cocok atau akun sudah terhubung. Coba masuk kembali.']);
+                throw ValidationException::withMessages(['password' => __('Kata sandi belum cocok atau akun sudah terhubung. Coba masuk kembali.')]);
             }
             if (User::where('google_id', $link['google_id'])->exists()) {
-                throw ValidationException::withMessages(['password' => 'Akun Google ini sudah terhubung. Mulai lagi dari tombol Google.']);
+                throw ValidationException::withMessages(['password' => __('Akun Google ini sudah terhubung. Mulai lagi dari tombol Google.')]);
             }
             $user->google_id = $link['google_id'];
             $user->email_verified_at = $user->email_verified_at ?? now();

@@ -46,7 +46,7 @@ return json_decode(<<<'JSON'
     "icons/brand-v2-192.png": "optimized/brand-icon-96.d92183b3d8.webp",
     "hero.png": "optimized/hero-1280.c86c82e6a8.webp",
     "selo.webp": "optimized/selo-160.6e7bbbe707.webp",
-    "admin-rental-alert.js": "optimized/admin-rental-alert.c2a39cfda2.js",
+    "admin-rental-alert.js": "optimized/admin-rental-alert.81eee3c902.js",
     "timer-demo.js": "optimized/timer-demo.19c21d6b3e.js",
     "selo.js": "optimized/selo.4db80e4f01.js",
     "login.js": "optimized/login.271cc3ce98.js",
@@ -69,7 +69,7 @@ return json_decode(<<<'JSON'
     "console-pattern.css": "optimized/console-pattern.3f10ba99af.css"
   },
   "source_hashes": {
-    "admin-rental-alert.js": "6a7a3b729f6ce504ae11c19c50517129e3ea77fe13174bf64a48654c93b9f29a",
+    "admin-rental-alert.js": "2909a615644d5222b4d1d7b7a188c276e35979e84b9ab40011df19eb81df85d8",
     "timer-demo.js": "adce4e6958aaa243378fc4f2a711051ba94f0ba3027d8c7812a6b2a35bf9fe68",
     "selo.js": "9a05193ba081d3692ef3e545df8fa7c2955338660e09af7bcd7f3176f7968d3f",
     "login.js": "f7d7e0f374d3d5de111a1fe8aca16c625e29885537186fc9e7cb094880b1eac2",

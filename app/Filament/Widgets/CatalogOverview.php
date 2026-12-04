@@ -23,14 +23,14 @@ class CatalogOverview extends StatsOverviewWidget
     protected function getStats(): array
     {
         return [
-            Stat::make('Unit konsol tersedia', CatalogItem::where('category', 'Konsol')->where('is_visible', true)->get()->sum(fn ($item) => app(RentalAvailability::class)->available($item, now(), now()->addHour())))
-                ->description('Kapasitas bebas untuk 1 jam ke depan')->color('primary')->url(CatalogItemResource::getUrl()),
-            Stat::make('Menu kedai', CatalogItem::where('category', '!=', 'Konsol')->where('is_visible', true)->count())
-                ->description('Jenis makanan, minuman, dan camilan')->color('primary')->url(CatalogItemResource::getUrl()),
-            Stat::make('Akun pemain', User::where('is_admin', false)->count())
-                ->description('Pemain yang terdaftar di website')->color('primary'),
-            Stat::make('Stok menipis', CatalogItem::where('stock', '<=', 2)->count())
-                ->description('Item dengan stok 0 sampai 2')->color('warning'),
+            Stat::make(__('Unit konsol tersedia'), CatalogItem::where('category', 'Konsol')->where('is_visible', true)->get()->sum(fn ($item) => app(RentalAvailability::class)->available($item, now(), now()->addHour())))
+                ->description(__('Kapasitas bebas untuk 1 jam ke depan'))->color('primary')->url(CatalogItemResource::getUrl()),
+            Stat::make(__('Menu kedai'), CatalogItem::where('category', '!=', 'Konsol')->where('is_visible', true)->count())
+                ->description(__('Jenis makanan, minuman, dan camilan'))->color('primary')->url(CatalogItemResource::getUrl()),
+            Stat::make(__('Akun pemain'), User::where('is_admin', false)->count())
+                ->description(__('Pemain yang terdaftar di website'))->color('primary'),
+            Stat::make(__('Stok menipis'), CatalogItem::where('stock', '<=', 2)->count())
+                ->description(__('Item dengan stok 0 sampai 2'))->color('warning'),
         ];
     }
 }

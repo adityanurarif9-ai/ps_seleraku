@@ -87,13 +87,13 @@ class RentalAvailability
                 return $number;
             }
         }
-        throw ValidationException::withMessages(['catalog_item_id' => 'Tidak ada unit yang bebas untuk seluruh durasi ini. Pilih jadwal lain.']);
+        throw ValidationException::withMessages(['catalog_item_id' => __('Tidak ada unit yang bebas untuk seluruh durasi ini. Pilih jadwal lain.')]);
     }
 
     public function ensure(CatalogItem $item, CarbonInterface $from, CarbonInterface $to, ?int $reservation = null, ?int $session = null, ?int $unitNumber = null): void
     {
         if ($this->available($item, $from, $to, $reservation, $session, $unitNumber) < 1) {
-            throw ValidationException::withMessages(['catalog_item_id' => 'Unit tidak tersedia pada rentang waktu ini. Pilih jadwal lain.']);
+            throw ValidationException::withMessages(['catalog_item_id' => __('Unit tidak tersedia pada rentang waktu ini. Pilih jadwal lain.')]);
         }
     }
 }

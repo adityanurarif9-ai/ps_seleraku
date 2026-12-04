@@ -101,7 +101,7 @@ class RentalReservationController extends Controller
     {
         $manager->cancel($reservation);
 
-        return back()->with('success', 'Reservasi dibatalkan.');
+        return back()->with('success', __('Reservasi dibatalkan.'));
     }
 
     public function extend(Request $request, RentalReservation $reservation, RentalReservationManager $manager)
@@ -109,6 +109,6 @@ class RentalReservationController extends Controller
         $data = $request->validate(['minutes' => 'required|integer|in:15,30,60,120']);
         $manager->requestExtension($reservation, (int) $data['minutes']);
 
-        return back()->with('success', 'Permintaan tambahan waktu dikirim ke admin. Timer berubah setelah disetujui.');
+        return back()->with('success', __('Permintaan tambahan waktu dikirim ke admin. Timer berubah setelah disetujui.'));
     }
 }

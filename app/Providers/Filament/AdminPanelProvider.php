@@ -32,6 +32,8 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login(AdminLogin::class)
             ->darkMode(false)
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('partials.browser-translations'))
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.language-switch'))
             ->databaseNotifications()
             ->databaseNotificationsPolling('10s')
             ->brandName('PS Seleraku Admin')

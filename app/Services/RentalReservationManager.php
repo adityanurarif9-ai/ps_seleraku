@@ -38,7 +38,7 @@ class RentalReservationManager
             throw ValidationException::withMessages(['catalog_item_id' => __('Konsol atau tarif untuk mode sewa ini belum tersedia.')]);
         }
         if (isset($data['unit_number']) && $data['unit_number'] > $item->stock) {
-            throw ValidationException::withMessages(['unit_number' => 'Nomor unit tidak tersedia untuk konsol ini.']);
+            throw ValidationException::withMessages(['unit_number' => __('Nomor unit tidak tersedia untuk konsol ini.')]);
         }
         $rate = $tariff->unitRate($item);
 
@@ -58,7 +58,7 @@ class RentalReservationManager
                 return $duplicate;
             }
             if (RentalReservation::where('user_id', auth()->id())->where('status', 'pending')->count() >= 5) {
-                throw ValidationException::withMessages(['reservation' => 'Maksimal 5 permintaan yang belum dikonfirmasi. Batalkan pesanan yang tidak diperlukan.']);
+                throw ValidationException::withMessages(['reservation' => __('Maksimal 5 permintaan yang belum dikonfirmasi. Batalkan pesanan yang tidak diperlukan.')]);
             }
             unset($q['item']);
 
@@ -77,24 +77,24 @@ class RentalReservationManager
             $item = CatalogItem::lockForUpdate()->findOrFail($record->catalog_item_id);
             $r = RentalReservation::lockForUpdate()->findOrFail($record->id);
             if (in_array($action, ['confirm', 'start', 'start_now']) && ! $r->paymentReady()) {
-                throw ValidationException::withMessages(['payment' => 'Selesaikan pembayaran demo sebelum konfirmasi atau mulai sesi.']);
+                throw ValidationException::withMessages(['payment' => __('Selesaikan pembayaran demo sebelum konfirmasi atau mulai sesi.')]);
             }
             if (in_array($action, ['start', 'start_now']) && $r->requires_identity_check && ! $r->pickup_verified_at) {
-                throw ValidationException::withMessages(['identity' => 'Periksa identitas asli dan jaminan di tempat melalui Periksa jaminan sebelum menyerahkan unit.']);
+                throw ValidationException::withMessages(['identity' => __('Periksa identitas asli dan jaminan di tempat melalui Periksa jaminan sebelum menyerahkan unit.')]);
             }
             if ($action === 'confirm' && $r->status === 'confirmed') {
                 return $r;
             }
             if ($action === 'confirm') {
                 if ($r->status !== 'pending' || $r->ends_at <= now()) {
-                    throw ValidationException::withMessages(['reservation' => 'Pesanan tidak dapat dikonfirmasi. Periksa status dan jadwalnya.']);
+                    throw ValidationException::withMessages(['reservation' => __('Pesanan tidak dapat dikonfirmasi. Periksa status dan jadwalnya.')]);
                 }
                 $r->unit_number ??= $this->availability->chooseUnit($item, $r->starts_at, $r->ends_at, $r->id);
                 $this->availability->ensure($item, $r->starts_at, $r->ends_at, $r->id, null, $r->unit_number);
                 $r->status = 'confirmed';
             } elseif ($action === 'reject') {
                 if (! in_array($r->status, ['pending', 'confirmed'])) {
-                    throw ValidationException::withMessages(['reservation' => 'Pesanan ini tidak dapat ditolak lagi.']);
+                    throw ValidationException::withMessages(['reservation' => __('Pesanan ini tidak dapat ditolak lagi.')]);
                 }
                 $r->status = 'rejected';
                 $r->admin_note = mb_substr($note ?? 'Jadwal belum dapat dipenuhi.', 0, 500);
@@ -103,7 +103,7 @@ class RentalReservationManager
                     return $r;
                 }
                 if ($r->status !== 'confirmed' || ($action === 'start' && ($r->ends_at <= now() || $r->starts_at > now()->addMinutes(15)))) {
-                    throw ValidationException::withMessages(['reservation' => 'Jadwal belum sesuai untuk mulai sesi. Gunakan Mulai sekarang untuk mengubah waktu mulai; unit tetap diperiksa agar tidak bentrok.']);
+                    throw ValidationException::withMessages(['reservation' => __('Jadwal belum sesuai untuk mulai sesi. Gunakan Mulai sekarang untuk mengubah waktu mulai; unit tetap diperiksa agar tidak bentrok.')]);
                 }
                 $session = app(PlaySessionManager::class)->start(['catalog_item_id' => $item->id, 'customer_name' => $r->user->name, 'minutes' => $r->duration_minutes], $r);
                 $r->starts_at = $session->created_at;
@@ -112,7 +112,7 @@ class RentalReservationManager
                 $r->status = 'playing';
                 $r->ends_at = $session->ends_at;
             } else {
-                throw ValidationException::withMessages(['reservation' => 'Aksi tidak dikenal.']);
+                throw ValidationException::withMessages(['reservation' => __('Aksi tidak dikenal.')]);
             }
             $r->save();
 
@@ -127,7 +127,7 @@ class RentalReservationManager
             CatalogItem::whereKey($record->catalog_item_id)->lockForUpdate()->firstOrFail();
             $r = RentalReservation::lockForUpdate()->findOrFail($record->id);
             if (! in_array($r->status, ['pending', 'confirmed'])) {
-                throw ValidationException::withMessages(['reservation' => 'Sesi yang sudah dimulai tidak dapat dibatalkan.']);
+                throw ValidationException::withMessages(['reservation' => __('Sesi yang sudah dimulai tidak dapat dibatalkan.')]);
             }
             $r->update(['status' => 'cancelled']);
             $payment = $r->testPayment;
@@ -145,10 +145,10 @@ class RentalReservationManager
             CatalogItem::whereKey($record->catalog_item_id)->lockForUpdate()->firstOrFail();
             $r = RentalReservation::lockForUpdate()->findOrFail($record->id);
             if ($r->status !== 'playing' || ! $r->playSession || $r->playSession->remaining() === 0 || ! in_array($minutes, [15, 30, 60, 120])) {
-                throw ValidationException::withMessages(['minutes' => 'Perpanjangan hanya untuk sesi aktif, 15, 30, 60 atau 120 menit.']);
+                throw ValidationException::withMessages(['minutes' => __('Perpanjangan hanya untuk sesi aktif, 15, 30, 60 atau 120 menit.')]);
             }
             if ($r->extensions()->where('status', 'pending')->exists()) {
-                throw ValidationException::withMessages(['minutes' => 'Permintaan sebelumnya masih menunggu admin.']);
+                throw ValidationException::withMessages(['minutes' => __('Permintaan sebelumnya masih menunggu admin.')]);
             }
 
             $extension = $r->extensions()->create(['minutes' => $minutes, 'status' => 'pending']);
@@ -171,7 +171,7 @@ class RentalReservationManager
             }
             if ($approve) {
                 if ($r->status !== 'playing' || ! $r->playSession) {
-                    throw ValidationException::withMessages(['extension' => 'Sesi sudah tidak aktif.']);
+                    throw ValidationException::withMessages(['extension' => __('Sesi sudah tidak aktif.')]);
                 }
                 app(PlaySessionManager::class)->change($r->playSession, 'extend', $e->minutes);
             }

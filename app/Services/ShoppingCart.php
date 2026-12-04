@@ -36,7 +36,7 @@ class ShoppingCart
         $this->check($item, 1, $mode);
         $cart = session('shopping_cart', []);
         if ($unitNumber !== null && ($item->category !== 'Konsol' || $unitNumber < 1 || $unitNumber > $item->stock)) {
-            throw ValidationException::withMessages(['cart' => 'Nomor unit tidak tersedia.']);
+            throw ValidationException::withMessages(['cart' => __('Nomor unit tidak tersedia.')]);
         }
         $key = $unitNumber !== null ? $item->id.':'.$unitNumber : $item->id;
         if (! isset($cart[$key]) && count($cart) >= 40) {

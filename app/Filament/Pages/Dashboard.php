@@ -12,24 +12,34 @@ class Dashboard extends BaseDashboard
 {
     protected static ?string $title = 'Ringkasan';
 
+    public function getTitle(): string
+    {
+        return __('Ringkasan');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('Ringkasan');
+    }
+
     public function getHeading(): string
     {
-        return 'Dashboard PS Seleraku';
+        return __('Dashboard PS Seleraku');
     }
 
     public function getSubheading(): ?string
     {
-        return 'Kelola katalog yang tampil di website, pantau reservasi, dan atur waktu main.';
+        return __('Kelola katalog yang tampil di website, pantau reservasi, dan atur waktu main.');
     }
 
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('reservations')->label('Reservasi pengguna')->url(RentalReservationResource::getUrl()),
-            Action::make('sessions')->label('Atur waktu main')->url(PlaySessionResource::getUrl()),
-            Action::make('catalog')->label('Kelola katalog')->url(CatalogItemResource::getUrl()),
-            Action::make('content')->label('Isi website')->url(WebsiteSettings::getUrl()),
-            Action::make('website')->label('Lihat website')->color('gray')->url(route('home-page')),
+            Action::make('reservations')->label(__('Reservasi pengguna'))->url(RentalReservationResource::getUrl()),
+            Action::make('sessions')->label(__('Atur waktu main'))->url(PlaySessionResource::getUrl()),
+            Action::make('catalog')->label(__('Kelola katalog'))->url(CatalogItemResource::getUrl()),
+            Action::make('content')->label(__('Isi website'))->url(WebsiteSettings::getUrl()),
+            Action::make('website')->label(__('Lihat website'))->color('gray')->url(route('home-page')),
         ];
     }
 }

@@ -1,1 +1,3 @@
-<p class="ps-admin-login-note">Khusus pengelola PS Seleraku.<br>Akun pemain tidak dapat mengakses dashboard admin.</p>
+<p class="ps-admin-login-note">{{ __("Khusus pengelola PS Seleraku.") }}<br>{{ __("Akun pemain tidak dapat mengakses dashboard admin.") }}</p>
+
+@include('filament.language-switch')
